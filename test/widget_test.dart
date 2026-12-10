@@ -6,7 +6,7 @@ import 'package:tiny_streak/core/constants.dart';
 import 'package:tiny_streak/core/db/app_database.dart';
 
 void main() {
-  testWidgets('TinyStreakApp renders initial placeholder route',
+  testWidgets('TinyStreakApp routes to Onboarding on fresh database',
       (tester) async {
     final db = AppDatabase(NativeDatabase.memory());
     await db.getOrCreateSettings();
@@ -20,6 +20,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining(AppConstants.appName), findsWidgets);
+    expect(find.text('Choose Your Daily Window'), findsOneWidget);
 
     await db.close();
   });

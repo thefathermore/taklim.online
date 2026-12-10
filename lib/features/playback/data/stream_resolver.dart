@@ -1,4 +1,9 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
 class ResolvedAudioStream {
@@ -38,6 +43,21 @@ class YoutubeExplodeStreamResolver implements StreamResolver {
 
   @override
   Future<ResolvedAudioStream> resolveAudioStream(String youtubeVideoId) async {
+    if (youtubeVideoId == 'demo_video_01') {
+      final dir = await getApplicationDocumentsDirectory();
+      final file = File(p.join(dir.path, 'demo', 'sample_lesson.wav'));
+      if (!await file.exists()) {
+        await file.parent.create(recursive: true);
+        final bytes = await rootBundle.load('assets/demo/sample_lesson.wav');
+        await file.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
+      }
+      return ResolvedAudioStream(
+        uri: Uri.file(file.path),
+        isLocalFile: true,
+        mimeType: 'audio/wav',
+      );
+    }
+
     final cached = _sessionCache[youtubeVideoId];
     if (cached != null &&
         DateTime.now().difference(cached.resolvedAt) <
