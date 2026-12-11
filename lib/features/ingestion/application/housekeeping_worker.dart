@@ -4,6 +4,8 @@ import 'package:workmanager/workmanager.dart';
 import '../../../core/clock/clock.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/security/secure_key_store.dart';
+import '../../notifications/application/notification_coordinator.dart';
+import '../../notifications/data/notification_scheduler.dart';
 import '../../programs/data/youtube_metadata_source.dart';
 import '../data/ai_provider.dart';
 import 'ingestion_queue_service.dart';
@@ -26,6 +28,12 @@ void housekeepingCallbackDispatcher() {
           clock: const SystemClock(),
         );
         await queue.processLookahead(activeId);
+        final notif = NotificationCoordinator(
+          db: db,
+          scheduler: LocalNotificationScheduler(),
+          clock: const SystemClock(),
+        );
+        await notif.rescheduleRolling14Days();
       }
       return true;
     } catch (_) {

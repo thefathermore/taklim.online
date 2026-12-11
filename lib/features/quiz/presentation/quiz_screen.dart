@@ -10,7 +10,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/clock/clock.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/utils/date_key.dart';
+import '../../demo/demo_seed_service.dart';
 import '../../ingestion/application/weekly_quiz_generator.dart';
+import '../../notifications/application/notification_coordinator.dart';
 
 class ShuffledQuizQuestion {
   ShuffledQuizQuestion({
@@ -70,7 +72,16 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
       List<Question> rawQuestions = [];
 
       if (widget.isWeekly) {
-        final gen = ref.read(weeklyQuizGeneratorProvider);
+        final program = await (db.select(db.programs)
+              ..where((t) => t.id.equals(widget.programId)))
+            .getSingleOrNull();
+        final gen = (program?.isDemo ?? false)
+            ? WeeklyQuizGenerator(
+                db: db,
+                aiProvider: DemoFakeAiProvider(),
+                clock: ref.read(clockNotifierProvider),
+              )
+            : ref.read(weeklyQuizGeneratorProvider);
         final wq = await gen.ensureWeeklyQuiz(
           programId: widget.programId,
           quizDate: DateKey.fromYmd(widget.dateYmd),
@@ -182,6 +193,12 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     }
 
     HapticFeedback.mediumImpact();
+    try {
+      final notif = ref.read(notificationCoordinatorProvider);
+      await notif.cancelTodayReminder(DateKey.fromYmd(widget.dateYmd));
+      await notif.rescheduleRolling14Days();
+    } catch (_) {}
+
     if (mounted) {
       setState(() => _finished = true);
     }

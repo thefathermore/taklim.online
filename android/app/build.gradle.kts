@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "online.taklim.tiny_streak"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

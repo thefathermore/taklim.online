@@ -11,6 +11,7 @@ import '../../documents/data/google_drive_client.dart';
 import '../../documents/data/local_pdf_store.dart';
 import '../../documents/data/pdf_text_extractor.dart';
 import '../../ingestion/application/ingestion_queue_service.dart';
+import '../../notifications/application/notification_coordinator.dart';
 import '../data/youtube_metadata_source.dart';
 
 class ProgramService {
@@ -22,6 +23,7 @@ class ProgramService {
     required this.pdfExtractor,
     required this.pdfMatcher,
     required this.ingestionQueue,
+    this.notificationCoordinator,
   });
 
   final AppDatabase db;
@@ -31,6 +33,7 @@ class ProgramService {
   final PdfTextExtractor pdfExtractor;
   final PdfChunkMatcher pdfMatcher;
   final IngestionQueueService ingestionQueue;
+  final NotificationCoordinator? notificationCoordinator;
 
   Future<int> createProgram({
     required String name,
@@ -125,6 +128,7 @@ class ProgramService {
 
     // Kick off ingestion lookahead in background without blocking creation.
     ingestionQueue.processLookahead(programId);
+    await notificationCoordinator?.rescheduleRolling14Days();
     return programId;
   }
 
@@ -176,6 +180,7 @@ class ProgramService {
     await db.updateSettings(
       AppSettingsCompanion(activeProgramId: Value(targetProgramId)),
     );
+    await notificationCoordinator?.rescheduleRolling14Days();
   }
 
   Future<void> pauseProgram(int programId) async {
@@ -201,6 +206,7 @@ class ProgramService {
         ),
       );
     }
+    await notificationCoordinator?.rescheduleRolling14Days();
   }
 
   Future<void> deleteProgram(int programId) async {
@@ -263,6 +269,7 @@ class ProgramService {
             ),
           );
     }
+    await notificationCoordinator?.rescheduleRolling14Days();
   }
 
   /// Imports a single PDF ebook from a local file path (replaces existing ebook).
@@ -417,5 +424,6 @@ final programServiceProvider = Provider<ProgramService>((ref) {
     pdfExtractor: ref.watch(pdfTextExtractorProvider),
     pdfMatcher: ref.watch(pdfChunkMatcherProvider),
     ingestionQueue: ref.watch(ingestionQueueServiceProvider),
+    notificationCoordinator: ref.watch(notificationCoordinatorProvider),
   );
 });

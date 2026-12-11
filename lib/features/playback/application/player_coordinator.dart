@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/clock/clock.dart';
 import '../../../core/constants.dart';
 import '../../../core/db/app_database.dart';
+import '../../notifications/application/notification_coordinator.dart';
 import '../data/external_lesson_player.dart';
 import '../data/lesson_player.dart';
 import '../data/listen_lesson_player.dart';
@@ -340,6 +341,8 @@ final playerCoordinatorProvider = Provider<PlayerCoordinator>((ref) {
       PlaybackMode.watch: WatchLessonPlayer(),
       PlaybackMode.externalYoutube: ExternalYoutubeLessonPlayer(),
     },
+    onLessonFinishedNotification: (_) =>
+        ref.read(notificationCoordinatorProvider).notifyLessonFinished(),
   );
   ref.onDispose(coordinator.dispose);
   return coordinator;

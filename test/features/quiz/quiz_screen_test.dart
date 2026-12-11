@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tiny_streak/core/db/app_database.dart';
+import 'package:tiny_streak/features/notifications/data/notification_scheduler.dart';
 import 'package:tiny_streak/features/quiz/presentation/quiz_screen.dart';
 
 void main() {
@@ -53,7 +54,11 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          notificationSchedulerProvider
+              .overrideWithValue(FakeNotificationScheduler()),
+        ],
         child: MaterialApp(
           home: QuizScreen(
             programId: progId,
